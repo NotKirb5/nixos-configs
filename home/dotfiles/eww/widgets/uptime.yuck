@@ -1,0 +1,24 @@
+(defpoll up :interval "1s" "uptime -p")
+(defwindow uptime
+  :monitor '[1,0]'
+  :geometry (geometry :anchor "top left" :x "20%" :y "62%" :width "16%")
+  :stacking "bg"
+  :focusable "false"
+  (uptimewidget)
+)
+
+
+
+(defwidget uptimewidget []
+  (eventbox
+    :onclick "~/.config/eww/scripts/bpytop.sh"
+    (box 
+      :class "notifwidget"
+      :orientation "v"
+      :spacing "20"
+      :space-evenly "false"
+      (label :class "notiftext" :text "Uptime")
+      (label :class "uptext" :text up)
+    )
+  )
+)

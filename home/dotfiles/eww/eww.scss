@@ -1,0 +1,126 @@
+@import "./colors.scss"
+
+$bg: #252525;
+$fg: #b2b2b2;
+
+* {
+  all: unset;
+  font-family: "FantasqueSansM Nerd Font", sans-serif;
+  font-weight:bold;
+  color: $fg;
+}
+
+.clock {
+  background-color: $bg;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+
+.cava{
+  font-size: 310px;
+  color: $bg;
+}
+
+.songname{
+  color: $fg;
+  font-size: 15px;
+  padding-left: 10px;
+}
+
+.button{
+  font-size: 40px;
+  padding: 10px;
+}
+
+.buttonright{
+  font-size: 40px;
+  padding: 10px;
+  padding-right: 15px;
+}
+
+
+
+.musicmain{
+  background: $bg;
+  border-radius: 30px;
+  opacity: 0.9;
+}
+
+.musbox{
+  background: $bg;
+  border-radius: 20px;
+  opacity: 0.9;
+  padding: 20px;
+}
+
+.musicarea{
+  border-radius: 30px;
+  background: $bg;
+}
+
+
+.musicbuttonhome{
+  font-size: 50px;
+  padding: 10px;
+}
+
+.musicbuttonright{
+  font-size: 50px;
+  padding: 10px;
+  padding-right: 15px;
+}
+
+.songnamehome{
+  color: $fg;
+  font-size: 50px;
+  padding: 5px;
+}
+
+
+.cavahome{
+  font-size:75px;
+}
+
+
+.clockwidget{
+  background: $bg;
+  border-radius: 30px;
+}
+
+.time{
+  font-size:35px;
+}
+
+.syswidget{
+  background: $bg;
+  padding: 20px;
+  border-radius: 30px;
+}
+
+.systext{
+  font-size: 30px;
+}
+
+.percentage{
+  font-size: 30px;
+}
+
+.osagebox{
+  background:$bg;
+  border-radius:30px;
+}
+
+.osagetext{
+  font-size: 7px;
+}
+
+@import "scss/bar.scss";
+@import "scss/side-bar.scss";
+@import "scss/wallpaper.scss";
+@import "scss/device-control.scss";
+@import "scss/resource-monitor.scss";
+@import "scss/notification.scss";
+@import "scss/custom-calendar.scss";
+@import "scss/music-control.scss";

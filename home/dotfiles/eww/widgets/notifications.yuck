@@ -1,0 +1,24 @@
+(defpoll notifs :interval "1s" "swaync-client -c")
+
+(defwindow notifications
+           :monitor '[1, 0]'
+           :geometry (geometry :x "20%"
+                               :y "52%"
+                               :width "16%"
+                               :anchor "top left")
+           :stacking "bg"
+           :hexpand true
+           (notifwidget))
+
+
+(defwidget notifwidget []
+  (eventbox
+    :class "notifwidget"
+    :onclick "swaync-client -t"
+    (box :class "notifwidget"
+        :orientation "v"
+        :spacing "20"
+        (label :text "Notifications" :class "notiftext")
+        (label :text notifs :class "notiftext"))
+  )
+)

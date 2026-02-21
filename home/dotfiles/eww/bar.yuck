@@ -1,0 +1,333 @@
+;;;;; Variables ;;;;;;
+(deflisten workspaces :initial "[]" "sh ~/.config/eww/scripts/get-workspaces.sh")
+(defvar power-vert false)
+(deflisten current_workspace :initial "1" "sh ~/.config/eww/scripts/get-active-workspace.sh")
+(defvar volume false)
+(defvar brightness false)
+(defvar battery false)
+(defvar memory false)
+(defvar launcher false)
+(defvar wifi false)
+(defvar music-control false)
+(defvar calendar false)
+;;;;;;;;;;;;;;;;;;;;;
+
+;;;;; Deflistens ;;;;;
+(defpoll music :interval "1s" "playerctl metadata title")
+(deflisten artist :initial "" "playerctl --follow metadata --format '{{ artist }}' || true")
+(deflisten current-music-cover :initial "" "echo $HOME/Pictures/osagepapers/$(playerctl metadata title).jpg")
+;;;;;;;;;;;;;;;;;;;;;;
+
+;;;;; Defpolls ;;;;;
+(defpoll hour :interval "10s" "date '+%H'")
+(defpoll minute :interval "10s" "date '+%M'")
+(defpoll adjustable-brightness :interval "24h" :initial "false" "~/.config/eww/scripts/is-brightness.sh")
+(defpoll has-battery :interval "24h" :initial "false" "~/.config/eww/scripts/is-battery.sh")
+(defpoll clock :interval "10s" "date '+%H:%M'")
+(defpoll current-volume :interval "1s" :initial "0" "pactl get-sink-volume @DEFAULT_SINK@ | awk '{print $5}' | sed 's/%//'")
+(defpoll current-microphone :interval "1s" :initial "0" "~/.config/eww/scripts/get-microphone.sh")
+(defpoll current-brightness :interval "1s" :initial "0" "echo $(( $(brightnessctl get) * 100 / $(brightnessctl max) ))")
+(defpoll current-battery :interval "15s" :initial "0" "~/.config/eww/scripts/get-battery.sh")
+(defpoll time-left :interval "15s" :initial "0" "~/.config/eww/scripts/get-time-left.sh")
+(defpoll current-memory :interval "10s" :initial "0" "~/.config/eww/scripts/get-memory.sh")
+(defpoll current-temperature :interval "10s" :initial "0" "~/.config/eww/scripts/get-temperature.sh")
+(defpoll current-cpu :interval "10s" :initial "0" "~/.config/eww/scripts/get-cpu.sh")
+(defpoll current-disk :interval "1m" :initial "0" "~/.config/eww/scripts/get-disk.sh")
+(defpoll nas-disk :interval "1m" :initial "0" "~/.config/eww/scripts/get-nas.sh")
+(defpoll nas2-disk :interval "1m" :initial "0" "~/.config/eww/scripts/get-nas2.sh.sh")
+(defpoll current-disk-detail :interval "1m" :initial "0" "~/.config/eww/scripts/get-disk-detail.sh")
+(defpoll current-nas-detail :interval "1m" :initial "0" "~/.config/eww/scripts/get-nas-detail.sh")
+(defpoll current-nas2-detail :interval "1m" :initial "0" "~/.config/eww/scripts/get-nas2-detail.sh")
+(defpoll current-memory-detail :interval "10s" :initial "0" "~/.config/eww/scripts/get-memory-detail.sh")
+(defpoll current-music-seek :interval "1s" "~/.config/eww/scripts/get-music-seek.sh")
+(defpoll current-wifi :interval "5s" "~/.config/eww/scripts/get-network.sh")
+(defpoll current-bluetooth :interval "5s" "~/.config/eww/scripts/get-bluetooth.sh")
+(defpoll bluetooth-status :interval "5s" "~/.config/eww/scripts/get-bluetooth-status.sh")
+(defpoll wifi-strength :interval "5s" "~/.config/eww/scripts/get-network-strength.sh")
+(defpoll volume-icon :interval "1s" "~/.config/eww/scripts/get-volume-icons.sh")
+(defpoll microphone-status :interval "1s" :initial "false" "~/.config/eww/scripts/get-microphone-status.sh")
+(defpoll calendar-day :interval "10h" "date '+%d'")
+(defpoll calendar-month :interval "10h" "~/.config/eww/scripts/get-month.sh")
+(defpoll calendar-year :interval "10h" "date '+%Y'")
+(defpoll calendar-short :interval "10h" "date '+%b %d, %Y'")
+(defpoll idle :interval "2s" :initial "false" "~/.config/eww/scripts/get-hypridle-status.sh")
+
+;;;;; Widgets ;;;;;
+
+;; Music ;;
+(defwidget music []
+  (eventbox :onhover "${eww} update music-control=true"
+            :onhoverlost "${eww} update music-control=false"
+            :cursor "pointer"
+    (revealer :transition "slideup"
+              :reveal {current-music-seek != "" ? "true" : "false"}
+              :duration "500ms"
+    (box  :class "music"
+          :orientation "horizontal"
+          :space-evenly "false"
+          :orientation "horizontal"
+          :space-evenly "false"
+          :space-evenly "false"
+          :halign "center"
+      (box :class "parentbox"
+            :orientation "vertical"
+        (label  :text {music != "" ? "${music}" : ""}
+                :truncate "true"
+                :class "songname"))))))
+
+
+;; button test ;;
+
+
+;; Clock ;;
+(defwidget clock []
+  (eventbox :onhover "${eww} update calendar=true"
+            :onhoverlost "${eww} update calendar=false"
+            :cursor "pointer"
+            :onclick "swaync-client -t"
+  (box  :class "clock"
+        :orientation "horizontal"
+        :space-evenly false
+        clock
+            (revealer :transition "slideleft"
+                      :reveal calendar
+        (button :class "calendar"
+                calendar-short)))))
+
+;; Workspaces ;;
+(defwidget workspaces []
+  (eventbox :onscroll "sh ~/.config/eww/scripts/change-active-workspace.sh {} ${current_workspace}"
+    (box :orientation "h"
+         :space-evenly false
+         :class "workspaces"
+         :hexpand true
+      (for workspace in workspaces
+        (button :class "workspace ${current_workspace == workspace.id ? "current" : ""}"
+                :onclick "hyprctl dispatch workspace ${workspace.id}"
+                "${current_workspace == workspace.id ? "" : ""}")))))
+
+
+
+;; Wifi ;;
+(defwidget wifi []
+  (eventbox :onhover "${eww} update wifi=true"
+            :onhoverlost "${eww} update wifi=false"
+            :cursor "pointer"
+            :tooltip "Connected to ${current-wifi}"
+  (box  :class "wifi"
+        :orientation "horizontal"
+        :space-evenly "false"
+    (button :class "wifi-icon"
+            :onclick "~/.config/eww/scripts/wifi-menu.sh" wifi-strength)
+    (revealer :transition "slideright"
+              :reveal wifi
+              :duration "300ms"
+              (button :onclick "~/.config/eww/scripts/wifi-menu.sh"
+              (label  :class "wifi-label"
+                      :text current-wifi))))))
+;; bluetooth ;;
+
+(defvar bt false)
+
+(defwidget bluetooth []
+  (eventbox :onhover "${eww} update bt=true"
+            :onhoverlost "${eww} update bt=false"
+            :cursor "pointer"
+            :tooltip "Connected to ${current-bluetooth}"
+  (box  :class "wifi"
+        :orientation "horizontal"
+        :space-evenly "false"
+    (button :class "wifi-icon"
+            :onclick "~/.config/eww/scripts/bluetuith.sh" bluetooth-status)
+    (revealer :transition "slideright"
+              :reveal bt
+              :duration "300ms"
+              (button :onclick "~/.config/eww/scripts/bluetuith.sh"
+              (label  :class "wifi-label"
+                      :text current-bluetooth)))))
+)
+;; Volume ;;
+(defwidget volume []
+  (eventbox :onhover "${eww} update volume=true"
+            :onhoverlost "${eww} update volume=false"
+            :onclick "~/.config/eww/scripts/pavucontrol.sh"
+            :cursor "pointer"
+    (box  :class "volume"
+          :tooltip "Volume: ${current-volume}%"
+          :orientation "horizontal"
+          :space-evenly "false"
+          :spacing "0"
+      (button :class "volume-icon" volume-icon)
+      (label :class "wifi-label" :text "${current-volume}%")
+
+              )))
+
+;; Brightness ;;
+(defwidget brightness []
+    (box  :class "brightness"
+          :tooltip "Brightness: ${current-brightness}%"
+          :orientation "horizontal"
+          :space-evenly "false"
+          :spacing "2"
+          :visible adjustable-brightness
+      (button :class "brightness-icon" "󰖨")
+      (revealer :transition "slideleft"
+                :reveal brightness
+                :duration "300ms"
+        (scale :class "brightnessbar"
+               :value current-brightness
+               :orientation "horizontal"
+               :max 101
+               :min 0
+               :onchange "brightnessctl s {}%"))))
+
+
+;; Battery ;;
+(defwidget battery []
+(eventbox :onhover "${eww} update battery=true"
+          :onhoverlost "${eww} update battery=false"
+  (box  :class "battery"
+        :orientation "horizontal"
+        :space-evenly "false"
+        :visible has-battery
+    (circular-progress :value current-battery
+                       :class "batterybar"
+                       :thickness 10
+      (button :class "battery-icon"
+              :tooltip time-left
+              ""))
+      (label :class "battery-label" :tooltip time-left :text "${current-battery}%")
+      )))
+
+;; Temps ;;
+
+(defwidget temp []
+  (label :class "battery-label" :text "${current-temperature}°C")
+)
+
+;; Tailscale ;;
+
+(defwidget tailscale []
+  (eventbox 
+    :onhover "{eww} update tailscaleshow=true"
+    :onhoverlost "{eww} update tailscaleshow=false"
+    (box
+      :class "tailscale"
+      :orientation "h"
+      
+    )
+  )
+)
+
+
+;; Memory ;;
+(defwidget memory []
+(eventbox :onhover "${eww} update memory=true"
+          :onhoverlost "${eww} update memory=false"
+  (box  :class "memory"
+        :orientation "horizontal"
+        :space-evenly "false"
+    (circular-progress :value current-memory
+                       :class "memorybar"
+                       :thickness 10
+      (button :class "memory-icon"
+              :tooltip "memory used: ${current-memory}%"
+              ""))
+      (revealer :transition "slideleft"
+                :reveal memory
+                :duration "300ms"
+        (label  :class "memory-label"
+                :tooltip "memory used: ${current-memory}%"
+                :text "${current-memory}%")))))
+
+;; Calendar Widget ;;
+(defwidget cal []
+	(box :class "cal-box" 
+		 :orientation "v"
+	(box :class "cal-inner-box"
+	(calendar :class "cal" 
+			  :day calendar-day 
+			  :month calendar-month 
+			  :year calendar-year))))
+
+;;;;;;;;;;;;;;;;;;;;
+
+
+
+;;;;;; Groups ;;;;;;
+
+;; Left Group ;;
+(defwidget left []
+  (box  :class "left"
+        :orientation "horizontal"
+        :space-evenly "false"
+        :halign "start"
+        :vexpand "false"
+        :hexpand "false"
+    (workspaces)
+    (music)))
+
+;; Right Group ;;
+(defwidget right []
+  (box  :class "right"
+        :orientation "horizontal"
+        :space-evenly "false"
+        :halign "end"
+        :vexpand "false"
+        :hexpand "false"
+    (systray :spacing "5" :orientation "h" :space-evenly "true" :icon-size "20" :prepend-new "true")
+    (temp)
+    (battery)
+    (volume)
+    (wifi)))
+
+;; Center Group ;;
+(defwidget center []
+  (box  :class "center"
+        :orientation "horizontal"
+        :space-evenly "false"
+        :halign "center"
+        :vexpand "false"
+        :hexpand "false"
+    (clock)
+    ))
+
+;; Bar ;;
+(defwidget bar []
+  (box  :class "main-bar"
+        :orientation "horizontal"
+        :vexpand "false"
+        :hexpand "false"
+    (left)
+    (center)
+    (right)))
+
+;;;;;;;;;;;;;;;;;;;;
+
+
+
+;;;;;; Window ;;;;;;
+
+
+;; bar ;;
+(defwindow bar
+          :monitor '[1, 0]'
+          :geometry (geometry :x "10px"
+                              :y "10px"
+                              :width "99%"
+                              :height "20px"
+                              :anchor "top center")
+          :stacking "bg"
+          :exclusive "true"
+          :focusable "false"
+          (bar))
+
+(defwindow calendar
+          :monitor '[1, 0]'
+          :geometry (geometry :x "10px"
+                              :y "5px"
+                              :width "270px"
+                              :height "60px"
+                              :anchor "top right")
+          (cal))
+

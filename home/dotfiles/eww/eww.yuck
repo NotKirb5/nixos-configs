@@ -1,0 +1,91 @@
+(defpoll current-day :interval "1s" "date '+%A, %b %d'")
+(defpoll current-time :interval "1s" "date +'%H : %M : %S'")
+(defpoll cava-bars :interval "0.01s" "tail -n 1 /tmp/eww-cava.fifo")
+(defpoll song :interval "1s" "playerctl metadata title")
+(defpoll cpu-usage :interval "2s" `top -bn1 | grep "Cpu(s)" | awk '{print 100 - $8 "%"}'`)
+(defpoll ram-usage :interval "2s" `free -m | awk '/Mem:/ { printf("%.0f%%", $3/$2 * 100.0) }'`)
+(defpoll disk-usage :interval "120s" `df -h /home | awk 'NR==2 {print $5}'`)
+
+(defvar eww "~/eww/target/release/eww -c ~/.config/eww/")
+
+
+
+(defwidget cava []
+  (box
+    :class "musicbox"
+    :orientation "v"
+    
+    (label :text cava-bars :class "cava")
+
+
+  )
+)
+
+
+
+
+(defwidget musicmenu []
+  (box
+  :class "musbox"
+  :spacing "30"
+  :orientation "v"
+  :space-evenly false
+  (label :text song :class "songname")
+  (box
+    :class "musicmain"
+    :spacing "30"
+    :orientation "h"
+    :space-evenly false
+    (button :class "button" :onclick "playerctl previous" "")
+    (button :class "button" :onclick "playerctl play-pause" "")
+    (button :class "button" :onclick "playerctl next" "")
+  )
+  )
+  
+
+)
+
+
+
+
+(defwindow music
+ :geometry (geometry :x "10" :y "10"  :height "40" :anchor "top left")
+ :exclusive false
+ :stacking "bg"
+ :focusable false
+ :monitor "[1,0]"
+ (musicmenu)
+)
+
+
+
+
+
+
+(defwindow main
+  ;;; its 3am and im crying ts sucks so much with multiple monitors like WHYYYYY ;;;
+  :monitor '[1, 0]' 
+  :geometry (geometry :x "0" :y "0" :width "500" :height "0" :anchor "bottom center")
+  :stacking "bg"
+  :exclusive false
+  :focusable false
+  (cava))
+
+
+
+
+
+
+
+
+(include "bar.yuck")
+(include "widgets/custom-calendar.yuck")
+(include "widgets/device-control.yuck")
+(include "widgets/music-control.yuck")
+(include "widgets/notifications.yuck")
+(include "widgets/resource-monitor.yuck")
+(include "widgets/side-bar.yuck")
+(include "widgets/osage.yuck")
+(include "widgets/uptime.yuck")
+(include "widgets/homemusic.yuck")
+(include "widgets/homeclock.yuck")

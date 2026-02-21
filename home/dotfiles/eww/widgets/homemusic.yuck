@@ -1,0 +1,32 @@
+(defwindow homemusic
+  :monitor '[1,0]'
+  :geometry (geometry :x "20%" :y "20%" :width "30%" :height "20%" :anchor "top left")
+  :stacking "bg"
+  :exclusive false
+  :focusable false
+  (musicwidget)
+)
+
+(defwidget musicwidget []
+  (box
+    :class "musicarea"
+    :orientation "v"
+    :spacing "3"
+    :space-evenly "true"
+    (label :text song :class "songnamehome" :limit-width "11")
+    (box
+      :class "musicoptions"
+      :orientation "h"
+      :spacing "20"
+      (button :class "musicbuttonhome" :onclick "playerctl previous" "")
+      (button :class "musicbuttonhome" :onclick "playerctl play-pause" "")
+      (button :class "musicbuttonright" :onclick "playerctl next" "")
+    )
+    (scale :class "musicbar-widget"
+               :value {current-music-seek != '' ? "${current-music-seek}" : "0"}
+               :orientation "horizontal"
+               :max 101
+               :min 0
+               :onchange "~/.config/eww/scripts/set-music-seek.sh {}")
+  )
+)
